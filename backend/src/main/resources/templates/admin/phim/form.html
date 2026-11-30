@@ -49,7 +49,7 @@
 
                 <div class="field">
                     <label for="thoiLuong">Thời lượng (phút) *</label>
-                    <input class="input" type="number" min="30" max="300" th:field="*{thoiLuong}" th:errorclass="has-err">
+                    <input class="input" type="number" min="1" th:field="*{thoiLuong}" th:errorclass="has-err">
                     <span class="err" th:errors="*{thoiLuong}"></span>
                 </div>
                 <div class="field">

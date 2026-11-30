@@ -1,13 +1,18 @@
 package vn.rapphuongnam.controller.api;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
 import vn.rapphuongnam.dto.PhimDto;
 import vn.rapphuongnam.entity.TrangThaiPhim;
 import vn.rapphuongnam.service.PhimService;
-
-import java.util.List;
 
 //REST API cho trang khach hang (frontend JS), khong tra phim dang An
 @RestController
@@ -34,5 +39,13 @@ public class PhimApiController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return PhimDto.tu(p);
+    }
+
+    @GetMapping("/tim")
+    public List<PhimDto> tim(@RequestParam(defaultValue = "") String tuKhoa) {
+        return phimService.timKiem(tuKhoa).stream()
+                .filter(p -> p.getTrangThai() != TrangThaiPhim.an)
+                .map(PhimDto::tu)
+                .toList();
     }
 }

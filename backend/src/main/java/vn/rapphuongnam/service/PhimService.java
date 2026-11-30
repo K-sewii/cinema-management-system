@@ -1,13 +1,21 @@
 package vn.rapphuongnam.service;
 
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 import org.springframework.web.server.ResponseStatusException;
+
 import vn.rapphuongnam.dto.PhimForm;
 import vn.rapphuongnam.dto.PhimThongKe;
 import vn.rapphuongnam.entity.DoTuoi;
@@ -16,12 +24,6 @@ import vn.rapphuongnam.entity.TheLoai;
 import vn.rapphuongnam.entity.TrangThaiPhim;
 import vn.rapphuongnam.repository.PhimRepository;
 import vn.rapphuongnam.repository.TheLoaiRepository;
-
-import java.time.LocalDate;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Service
 public class PhimService {
@@ -45,7 +47,14 @@ public class PhimService {
             default -> Sort.by(Sort.Direction.DESC, "id");
         };
         PageRequest pr = PageRequest.of(Math.max(trang, 0), SO_DONG_MOI_TRANG, sort);
-        return phimRepo.timKiem(tuKhoa, theLoaiId, trangThai, doTuoi, pr);
+        return phimRepo.timKiem(tuKhoa, theLoaiId,
+                trangThai == null ? null : trangThai.name(),
+                doTuoi == null ? null : doTuoi.name(), pr);
+    }
+    @Transactional(readOnly = true)
+    public List<Phim> timKiem(String tuKhoa) {
+        String q = (tuKhoa == null || tuKhoa.isBlank()) ? null : tuKhoa.trim();
+        return phimRepo.timKiem(q, null, null, null, Pageable.unpaged()).getContent();
     }
 
     public long demTatCa() {
@@ -55,7 +64,7 @@ public class PhimService {
     //Phim co the tao suat chieu (khong an)
     @Transactional(readOnly = true)
     public List<Phim> phimDeTaoSuat() {
-        return phimRepo.findByTrangThaiInOrderByTenPhim(List.of(TrangThaiPhim.sapChieu, TrangThaiPhim.dangChieu));
+        return phimRepo.findByTrangThaiInOrderByTenPhim(List.of("sapChieu", "dangChieu"));
     }
 
     @Transactional(readOnly = true)
@@ -70,7 +79,7 @@ public class PhimService {
 
     @Transactional(readOnly = true)
     public List<Phim> phimTheoTrangThai(TrangThaiPhim tt) {
-        return phimRepo.findByTrangThaiOrderByNgayKhoiChieuDesc(tt);
+        return phimRepo.findByTrangThaiOrderByNgayKhoiChieuDesc(tt.name());
     }
 
     //Do du lieu phim vao form khi sua
@@ -98,12 +107,11 @@ public class PhimService {
     public void kiemTra(PhimForm f, Errors errors) {
         if (f.getNgayKhoiChieu() != null && f.getNgayKetThuc() != null
                 && f.getNgayKetThuc().isBefore(f.getNgayKhoiChieu())) {
-            errors.rejectValue("ngayKetThuc", "ngay", "Ngày kết thúc phải sau hoặc bằng ngày khởi chiếu");
+            errors.rejectValue("ngayKetThuc", "ngay", "Ngày kết thúc không được có trước ngày khởi chiếu");
         }
-        if (f.getTenPhim() != null && f.getNgayKhoiChieu() != null
-                && phimRepo.existsByTenPhimIgnoreCaseAndNgayKhoiChieuAndIdNot(f.getTenPhim().trim(), f.getNgayKhoiChieu(),
-                        f.getId() == null ? 0 : f.getId())) {
-            errors.rejectValue("tenPhim", "trung", "Tên phim đã tồn tại (cùng ngày khởi chiếu)");
+        if (f.getTenPhim() != null && !f.getTenPhim().isBlank()
+                && phimRepo.existsByTenPhimIgnoreCaseAndIdNot(f.getTenPhim().trim(), f.getId() == null ? 0 : f.getId())) {
+            errors.rejectValue("tenPhim", "trung", "Tên phim đã tồn tại");
         }
         if (f.getId() != null) {
             Phim cu = layTheoId(f.getId());
@@ -142,6 +150,9 @@ public class PhimService {
             p.setTrangThai(TrangThaiPhim.sapChieu);
         }
         p.setTheLoai(new LinkedHashSet<>(theLoaiRepo.findAllById(f.getTheLoaiIds())));
+        if (!p.kiemTraHopLe()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu phim không hợp lệ");
+        }
         return phimRepo.save(p);
     }
 
@@ -163,7 +174,9 @@ public class PhimService {
         if (moi == TrangThaiPhim.dangChieu && p.getNgayKhoiChieu().isAfter(LocalDate.now())) {
             them = " Lưu ý: ngày khởi chiếu chưa tới.";
         }
-        p.setTrangThai(moi);
+        if (!p.doiTrangThai(moi.name())) {
+            return "Trạng thái không thay đổi";
+        }
         return "Đã chuyển phim sang \"" + moi.getNhan() + "\"." + them;
     }
 

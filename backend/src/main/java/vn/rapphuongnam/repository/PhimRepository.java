@@ -1,18 +1,17 @@
 package vn.rapphuongnam.repository;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import vn.rapphuongnam.entity.DoTuoi;
-import vn.rapphuongnam.entity.Phim;
-import vn.rapphuongnam.entity.TrangThaiPhim;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
+import vn.rapphuongnam.entity.Phim;
 
 public interface PhimRepository extends JpaRepository<Phim, Integer> {
 
@@ -30,18 +29,18 @@ public interface PhimRepository extends JpaRepository<Phim, Integer> {
             countQuery = "select count(distinct p) from Phim p left join p.theLoai t " + DIEU_KIEN_TIM)
     Page<Phim> timKiem(@Param("q") String q,
                        @Param("theLoaiId") Integer theLoaiId,
-                       @Param("trangThai") TrangThaiPhim trangThai,
-                       @Param("doTuoi") DoTuoi doTuoi,
+                       @Param("trangThai") String trangThai,
+                       @Param("doTuoi") String doTuoi,
                        Pageable pageable);
 
     //Phim de chon trong form suat chieu
-    List<Phim> findByTrangThaiInOrderByTenPhim(java.util.Collection<TrangThaiPhim> trangThai);
+    List<Phim> findByTrangThaiInOrderByTenPhim(java.util.Collection<String> trangThai);
 
     //Trang khach hang: phim theo trang thai
-    List<Phim> findByTrangThaiOrderByNgayKhoiChieuDesc(TrangThaiPhim trangThai);
+    List<Phim> findByTrangThaiOrderByNgayKhoiChieuDesc(String trangThai);
 
-    //Kiem tra trung: cung ten va cung ngay khoi chieu (id = 0 khi them moi)
-    boolean existsByTenPhimIgnoreCaseAndNgayKhoiChieuAndIdNot(String tenPhim, LocalDate ngayKhoiChieu, Integer id);
+    //Kiem tra trung ten phim (id = 0 khi them moi)
+    boolean existsByTenPhimIgnoreCaseAndIdNot(String tenPhim, Integer id);
 
     @Query(value = "SELECT COUNT(*) FROM SuatChieu s WHERE s.phimId = :phimId AND" + SUAT_CHUA_KET_THUC, nativeQuery = true)
     long demSuatChuaKetThuc(@Param("phimId") Integer phimId);

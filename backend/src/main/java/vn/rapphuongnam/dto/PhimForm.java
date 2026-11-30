@@ -1,12 +1,18 @@
 package vn.rapphuongnam.dto;
 
-import jakarta.validation.constraints.*;
-import org.springframework.format.annotation.DateTimeFormat;
-import vn.rapphuongnam.entity.DoTuoi;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import vn.rapphuongnam.entity.DoTuoi;
 
 //Du lieu tren form them/sua phim (UC2.1, UC2.2)
 public class PhimForm {
@@ -23,8 +29,7 @@ public class PhimForm {
     private String dienVien;
 
     @NotNull(message = "Nhập thời lượng")
-    @Min(value = 30, message = "Thời lượng từ 30 đến 300 phút")
-    @Max(value = 300, message = "Thời lượng từ 30 đến 300 phút")
+    @Min(value = 1, message = "Thời lượng phim phải trên 0 phút")
     private Integer thoiLuong;
 
     @Size(max = 50, message = "Tối đa 50 ký tự")
@@ -48,11 +53,11 @@ public class PhimForm {
 
     @Size(max = 255, message = "Tối đa 255 ký tự")
     @Pattern(regexp = "^$|(?i)^.+\\.(jpg|jpeg|png|webp)$",
-            message = "Poster phải là file ảnh .jpg, .jpeg, .png hoặc .webp")
+            message = "Phải có định dạng ảnh và liên kết trailer")
     private String poster;
 
     @Size(max = 255, message = "Tối đa 255 ký tự")
-    @Pattern(regexp = "^$|^https?://.+", message = "Link phải bắt đầu bằng http:// hoặc https://")
+    @Pattern(regexp = "^$|^https?://.+", message = "Phải có định dạng ảnh và liên kết trailer")
     private String trailer;
 
     @NotEmpty(message = "Chọn ít nhất một thể loại")
