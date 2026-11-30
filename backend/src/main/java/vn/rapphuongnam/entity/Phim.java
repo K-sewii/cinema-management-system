@@ -86,7 +86,7 @@ public class Phim {
     //Kiem tra truong bat buoc, thoi luong lon hon 0, ngay ket thuc khong truoc ngay khoi chieu
     public boolean kiemTraHopLe() {
         if (tenPhim == null || tenPhim.isBlank()) return false;
-         if (thoiLuong <= 0) return false;
+        if (thoiLuong <= 0) return false;
         if (ngayKhoiChieu == null || ngayKetThuc == null) return false;
         if (ngayKetThuc.isBefore(ngayKhoiChieu)) return false;
         if (doTuoi == null || theLoai == null || theLoai.isEmpty()) return false;
