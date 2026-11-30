@@ -3,6 +3,7 @@ package vn.rapphuongnam.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -105,4 +106,44 @@ public class Phim {
     public void setTrangThai(TrangThaiPhim trangThai) { this.trangThai = trangThai; }
     public Set<TheLoai> getTheLoai() { return theLoai; }
     public void setTheLoai(Set<TheLoai> theLoai) { this.theLoai = theLoai; }
+
+    // ===== Phuong thuc theo bang mo ta lop Phim trong bao cao =====
+
+    //Kiem tra du lieu phim hop le truoc khi luu
+    public boolean kiemTraHopLe() {
+        return tenPhim != null && !tenPhim.isBlank()
+                && thoiLuong != null && thoiLuong > 0
+                && ngayKhoiChieu != null && ngayKetThuc != null
+                && !ngayKetThuc.isBefore(ngayKhoiChieu)
+                && doTuoi != null
+                && trangThai != null;
+    }
+
+    //Doi trang thai phim (sapChieu, dangChieu, an); tra ve true neu doi thanh cong
+    public boolean doiTrangThai(String trangThai) {
+        if (trangThai == null) return false;
+        TrangThaiPhim moi;
+        try {
+            moi = TrangThaiPhim.valueOf(trangThai.trim());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        if (moi == this.trangThai) return false;
+        this.trangThai = moi;
+        return true;
+    }
+
+    //Tim phim theo tu khoa (ten phim, dao dien, dien vien) trong danh sach phim
+    public static List<Phim> timKiem(List<Phim> dsPhim, String tuKhoa) {
+        if (dsPhim == null) return List.of();
+        if (tuKhoa == null || tuKhoa.isBlank()) return dsPhim;
+        String k = tuKhoa.trim().toLowerCase();
+        return dsPhim.stream()
+                .filter(p -> chua(p.getTenPhim(), k) || chua(p.getDaoDien(), k) || chua(p.getDienVien(), k))
+                .collect(Collectors.toList());
+    }
+
+    private static boolean chua(String s, String k) {
+        return s != null && s.toLowerCase().contains(k);
+    }
 }
