@@ -11,7 +11,9 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import vn.rapphuongnam.entity.DoTuoi;
 import vn.rapphuongnam.entity.Phim;
+import vn.rapphuongnam.entity.TrangThaiPhim;
 
 public interface PhimRepository extends JpaRepository<Phim, Integer> {
 
@@ -29,15 +31,15 @@ public interface PhimRepository extends JpaRepository<Phim, Integer> {
             countQuery = "select count(distinct p) from Phim p left join p.theLoai t " + DIEU_KIEN_TIM)
     Page<Phim> timKiem(@Param("q") String q,
                        @Param("theLoaiId") Integer theLoaiId,
-                       @Param("trangThai") String trangThai,
-                       @Param("doTuoi") String doTuoi,
+                       @Param("trangThai") TrangThaiPhim trangThai,
+                       @Param("doTuoi") DoTuoi doTuoi,
                        Pageable pageable);
 
     //Phim de chon trong form suat chieu
-    List<Phim> findByTrangThaiInOrderByTenPhim(java.util.Collection<String> trangThai);
+    List<Phim> findByTrangThaiInOrderByTenPhim(java.util.Collection<TrangThaiPhim> trangThai);
 
     //Trang khach hang: phim theo trang thai
-    List<Phim> findByTrangThaiOrderByNgayKhoiChieuDesc(String trangThai);
+    List<Phim> findByTrangThaiOrderByNgayKhoiChieuDesc(TrangThaiPhim trangThai);
 
     //Kiem tra trung ten phim (id = 0 khi them moi)
     boolean existsByTenPhimIgnoreCaseAndIdNot(String tenPhim, Integer id);

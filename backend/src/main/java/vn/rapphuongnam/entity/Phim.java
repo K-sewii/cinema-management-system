@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -49,8 +51,9 @@ public class Phim {
     @Column(name = "ngayKetThuc", nullable = false)
     private LocalDate ngayKetThuc;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "doTuoi", nullable = false, length = 3)
-    private String doTuoi;
+    private DoTuoi doTuoi;
 
     @Column(name = "moTa")
     private String moTa;
@@ -61,8 +64,9 @@ public class Phim {
     @Column(name = "trailer", length = 255)
     private String trailer;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "trangThai", nullable = false, length = 10)
-    private String trangThai = "sapChieu";
+    private TrangThaiPhim trangThai = TrangThaiPhim.sapChieu;
 
     //Danh sach the loai it nen lay luon (EAGER) cho de hien thi
     @ManyToMany(fetch = FetchType.EAGER)
@@ -95,9 +99,15 @@ public class Phim {
 
     //Chuyen trang thai phim (sapChieu, dangChieu, an); tra ve false neu gia tri khong hop le hoac khong doi
     public boolean doiTrangThai(String trangThai) {
-        if (trangThai == null || trangThai.equals(this.trangThai)) return false;
-        if (!trangThai.equals("sapChieu") && !trangThai.equals("dangChieu") && !trangThai.equals("an")) return false;
-        this.trangThai = trangThai;
+        if (trangThai == null) return false;
+        TrangThaiPhim moi;
+        try {
+            moi = TrangThaiPhim.valueOf(trangThai.trim());
+        } catch (IllegalArgumentException e) {
+            return false; //Chi nhan sapChieu, dangChieu, an
+        }
+        if (moi == this.trangThai) return false;
+        this.trangThai = moi;
         return true;
     }
 
@@ -119,18 +129,16 @@ public class Phim {
     public void setNgayKhoiChieu(LocalDate ngayKhoiChieu) { this.ngayKhoiChieu = ngayKhoiChieu; }
     public LocalDate getNgayKetThuc() { return ngayKetThuc; }
     public void setNgayKetThuc(LocalDate ngayKetThuc) { this.ngayKetThuc = ngayKetThuc; }
-    //Thuoc tinh luu String (P, C13, C16, C18), doi sang enum DoTuoi khi dung
-    public DoTuoi getDoTuoi() { return doTuoi == null ? null : DoTuoi.valueOf(doTuoi); }
-    public void setDoTuoi(DoTuoi doTuoi) { this.doTuoi = doTuoi == null ? null : doTuoi.name(); }
+    public DoTuoi getDoTuoi() { return doTuoi; }
+    public void setDoTuoi(DoTuoi doTuoi) { this.doTuoi = doTuoi; }
     public String getMoTa() { return moTa; }
     public void setMoTa(String moTa) { this.moTa = moTa; }
     public String getPoster() { return poster; }
     public void setPoster(String poster) { this.poster = poster; }
     public String getTrailer() { return trailer; }
     public void setTrailer(String trailer) { this.trailer = trailer; }
-    //Thuoc tinh luu String (sapChieu, dangChieu, an), doi sang enum TrangThaiPhim khi dung
-    public TrangThaiPhim getTrangThai() { return trangThai == null ? null : TrangThaiPhim.valueOf(trangThai); }
-    public void setTrangThai(TrangThaiPhim trangThai) { this.trangThai = trangThai == null ? null : trangThai.name(); }
+    public TrangThaiPhim getTrangThai() { return trangThai; }
+    public void setTrangThai(TrangThaiPhim trangThai) { this.trangThai = trangThai; }
     public Set<TheLoai> getTheLoai() { return theLoai; }
     public void setTheLoai(Set<TheLoai> theLoai) { this.theLoai = theLoai; }
 }

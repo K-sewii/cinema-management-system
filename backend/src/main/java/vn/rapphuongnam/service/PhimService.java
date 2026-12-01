@@ -47,9 +47,7 @@ public class PhimService {
             default -> Sort.by(Sort.Direction.DESC, "id");
         };
         PageRequest pr = PageRequest.of(Math.max(trang, 0), SO_DONG_MOI_TRANG, sort);
-        return phimRepo.timKiem(tuKhoa, theLoaiId,
-                trangThai == null ? null : trangThai.name(),
-                doTuoi == null ? null : doTuoi.name(), pr);
+        return phimRepo.timKiem(tuKhoa, theLoaiId, trangThai, doTuoi, pr);
     }
     @Transactional(readOnly = true)
     public List<Phim> timKiem(String tuKhoa) {
@@ -64,7 +62,7 @@ public class PhimService {
     //Phim co the tao suat chieu (khong an)
     @Transactional(readOnly = true)
     public List<Phim> phimDeTaoSuat() {
-        return phimRepo.findByTrangThaiInOrderByTenPhim(List.of("sapChieu", "dangChieu"));
+        return phimRepo.findByTrangThaiInOrderByTenPhim(List.of(TrangThaiPhim.sapChieu, TrangThaiPhim.dangChieu));
     }
 
     @Transactional(readOnly = true)
@@ -79,7 +77,7 @@ public class PhimService {
 
     @Transactional(readOnly = true)
     public List<Phim> phimTheoTrangThai(TrangThaiPhim tt) {
-        return phimRepo.findByTrangThaiOrderByNgayKhoiChieuDesc(tt.name());
+        return phimRepo.findByTrangThaiOrderByNgayKhoiChieuDesc(tt);
     }
 
     //Do du lieu phim vao form khi sua
